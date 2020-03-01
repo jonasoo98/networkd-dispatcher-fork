@@ -66,7 +66,7 @@ def test_get_networkctl_status(mock_subprocess, monkeypatch,
 
     # check output
     mock_subprocess.side_effect = None
-    mock_subprocess.return_value = get_datafile('networkctl_status')
+    mock_subprocess.return_value = get_datafile('test_get_networkctl_status')
     assert (networkd_dispatcher.get_networkctl_status('wlan0') ==
             get_networkctl_status_out)
 
