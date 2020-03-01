@@ -12,15 +12,15 @@ stages:
   - linters
   - tests
 
-test-archlinux-py3.7:
+test-archlinux:
   stage: tests
   image: archlinux/base
   before_script:
     - pacman -Sy
     - pacman -S --noconfirm python-tox gobject-introspection base-devel cairo
-    - python -V
+    - export pyversion=$(python -V|sed -n 's/.* \([0-9]\+\)[.]\([0-9]\+\).*/\1\2/p')
   script:
-    - TOXENV=py37 tox
+    - TOXENV=py${pyversion} tox
 
 test-py3.4:
   stage: tests
@@ -45,7 +45,7 @@ test-no-gi:
   image: python:3.7
   before_script:
     - apt update
-    - apt install -y tox dbus libdbus-1-dev libgirepository1.0-dev python3-cairo-dev pylint3 flake8 python3-dbus
+    - apt install -y tox dbus libdbus-1-dev libgirepository1.0-dev python3-cairo-dev pylint3 flake8 python3-dbus python3-dev
     - python -V
   script:
     - TOXENV=py37 tox
