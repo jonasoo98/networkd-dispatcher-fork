@@ -16,7 +16,7 @@ test-archlinux:
   stage: tests
   image: archlinux/base
   before_script:
-    - pacman -Sy
+    - pacman -Syyu --noconfirm
     - pacman -S --noconfirm python-tox gobject-introspection base-devel cairo libffi python-gobject
     - export pyversion=$(python -V|sed -n 's/.* \([0-9]\+\)[.]\([0-9]\+\).*/\1\2/p')
   script:
