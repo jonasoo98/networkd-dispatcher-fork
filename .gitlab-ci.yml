@@ -1,7 +1,7 @@
 # This is used by the python containers, which run Debian
 before_script:
   - apt update
-  - apt install -y gobject-introspection tox dbus libdbus-1-dev libgirepository1.0-dev python3-cairo-dev pylint3 flake8 python3-dbus
+  - apt install -y gobject-introspection tox dbus libdbus-1-dev libgirepository1.0-dev python3-cairo-dev pylint3 flake8 python3-dbus python3-dev
   - python -V
 
 cache:
