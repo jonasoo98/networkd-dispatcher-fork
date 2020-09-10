@@ -464,11 +464,11 @@ with patch.object(networkd_dispatcher.Dispatcher, "_interface_scan",
             mock_subprocess.wait.return_value = -1
             os.environ = old_environ
             caplog.clear()
+            caplog.set_level(logging.WARNING)
             self.dp.run_hooks_for_state(self.dp.ifaces_by_name['wlan0'],
                                         'routable')
-            caplog.set_level(logging.WARNING)
             _, _, warn = caplog.record_tuples[0]
-            assert not warn.startswith('Exist status')
+            assert warn.startswith('Exit status')
             # no scripts
             monkeypatch.setattr(Dispatcher, 'get_scripts_list',
                                 lambda x, y: None)
