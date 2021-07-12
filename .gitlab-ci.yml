@@ -22,12 +22,6 @@ test-archlinux:
   script:
     - TOXENV=py${pyversion} tox
 
-test-py3.4:
-  stage: tests
-  image: python:3.4
-  script:
-    - TOXENV=py34 tox
-
 test-py3.5:
   stage: tests
   image: python:3.5
