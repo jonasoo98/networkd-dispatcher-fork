@@ -15,6 +15,7 @@ import errno
 import json
 import logging
 import os
+import re
 import socket
 import stat
 import subprocess
@@ -109,6 +110,10 @@ def get_networkctl_status(iface_name):
         v = kv[-1].strip()
         if not v:
             continue
+
+        # normalize some values that changed in v244 & v246
+        if k == 'Address':
+            v = re.sub(r' \(DHCP4.*\)$', '', v)
 
         oldk = k
 

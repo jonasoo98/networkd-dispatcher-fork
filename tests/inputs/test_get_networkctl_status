@@ -8,7 +8,7 @@
                 Vendor: Intel Corporation
                  Model: Wireless 8265 / 8275 (Dual Band Wireless-AC 8265)
             HW Address: dd:ee:aa:dd:12:34 (Intel Corporate)
-               Address: 1.1.1.100
+               Address: 1.1.1.100 (DHCP4 via 1.1.1.42)
 
                Gateway: 1.1.1.1
                    DNS: 10.10.10.1
