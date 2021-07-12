@@ -40,25 +40,31 @@ test-py3.7:
   script:
     - TOXENV=py37 tox
 
-test-no-gi:
+test-py3.8:
   stage: tests
   image: python:3.8
+  script:
+    - TOXENV=py38 tox
+
+test-no-gi:
+  stage: tests
+  image: python:3.9
   before_script:
     - apt update
     - apt install -y tox dbus libdbus-1-dev libgirepository1.0-dev python3-cairo-dev pylint3 flake8 python3-dbus python3-dev
     - python -V
   script:
-    - TOXENV=py38 tox
+    - TOXENV=py39 tox
 
 pylint:
   stage: linters
-  image: python:3.8
+  image: python:3.9
   script:
     - pylint3 -d C0111,C0103 networkd_dispatcher.py
 
 flake8:
   stage: linters
-  image: python:3.8
+  image: python:3.9
   script:
     - flake8 networkd_dispatcher.py
 
