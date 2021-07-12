@@ -14,7 +14,7 @@ stages:
 
 test-archlinux:
   stage: tests
-  image: archlinux/base
+  image: archlinux/archlinux:latest
   before_script:
     - pacman -Syyu --noconfirm
     - pacman -S --noconfirm python-tox gobject-introspection base-devel cairo libffi python-gobject
