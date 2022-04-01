@@ -3,7 +3,7 @@
 #   Dispatcher service for systemd-networkd
 # Copyright(c) 2016 by wave++ "Yuri D'Elia" <wavexx@thregr.org>
 # Distributed under GPLv3+ (see COPYING) WITHOUT ANY WARRANTY.
-# Copyright(c) 2018-2020 by craftyguy "Clayton Craft" <clayton@craftyguy.net>
+# Copyright(c) 2018-2022 by craftyguy "Clayton Craft" <clayton@craftyguy.net>
 # Distributed under GPLv3+ (see COPYING) WITHOUT ANY WARRANTY.
 
 
@@ -149,7 +149,7 @@ def iw_get_ssid(iface_name):
 
 def iwconfig_get_ssid(iface_name):
     out = subprocess.check_output([IWCONFIG, '--', iface_name])
-    line = out.split(b'\n')[0].decode('utf-8', errors='replace')
+    line = out.split(b'\n', maxsplit=1)[0].decode('utf-8', errors='replace')
     essid = line[line.find('ESSID:')+7:-3]
     return unquote(essid)
 
@@ -234,7 +234,7 @@ class Dispatcher():
         self._interface_scan()
 
     def __repr__(self):
-        return '<Dispatcher(%r)>' % (self.__dict__,)
+        return f"<Dispatcher({self.__dict__})>"
 
     def _interface_scan(self):
         iface_list = get_networkctl_list()
@@ -408,7 +408,7 @@ def sd_notify(**kwargs):
     try:
         # Turn state, a dictionary, into a properly formatted string where
         # each 'key=val' combo in the dictionary is separated by a \n
-        state_str = '\n'.join(['{0}={1}'.format(key, val) for (key, val)
+        state_str = '\n'.join([f"{key}={val}" for (key, val)
                                in kwargs.items()])
         env = os.environ.get('NOTIFY_SOCKET', None)
         if not env:

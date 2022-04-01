@@ -41,4 +41,5 @@ linting:
     - apk update
     - apk add py3-dbus py3-flake8 py3-pylint
   script:
-    - pylint -d C0111,C0103 networkd_dispatcher.py
+    - pylint -d C0111,C0103,R1732 networkd_dispatcher.py
+    - flake8 networkd_dispatcher.py
