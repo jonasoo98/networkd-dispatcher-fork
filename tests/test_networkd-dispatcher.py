@@ -597,6 +597,22 @@ with patch.object(networkd_dispatcher.Dispatcher, "_interface_scan",
             _, _, err = caplog.record_tuples[1]
             assert err == 'Unable to remove interface at index 3.'
 
+        @patch.object(networkd_dispatcher.Dispatcher, "_handle_one_state")
+        @pytest.mark.parametrize(["admin_state", "oper_state", "expected"], [
+            ("failed", "off", None),
+            ("configured", "routable", None),
+            ("../../../configured", "routable", networkd_dispatcher.UnknownState),
+            ("linger", "linger", networkd_dispatcher.UnknownState),
+            ("", "", None),
+            (" configured", "foo", networkd_dispatcher.UnknownState),
+        ])
+        def test_handle_state(self, mock_handle_one_state, admin_state, oper_state, expected):
+            if expected is not None:
+                with pytest.raises(expected):
+                    self.dp.handle_state("foo", admin_state, oper_state, True)
+            else:
+                self.dp.handle_state("foo", admin_state, oper_state, True)
+                mock_handle_one_state.assert_called_with("foo", oper_state, "operational", force=True)
 
 @patch('networkd_dispatcher.main')
 def test___main__(mock_main, monkeypatch):

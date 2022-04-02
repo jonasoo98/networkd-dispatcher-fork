@@ -55,11 +55,20 @@ LOG_FORMAT = '%(levelname)s:%(message)s'
 
 SINGLETONS = {'Type', 'ESSID', 'OperationalState'}
 
+# taken from https://www.freedesktop.org/software/systemd/man/networkctl.html
+ADMIN_STATES = ['configured', 'configuring', 'failed', 'pending', 'unmanaged',
+                'linger']
+OPER_STATES = ['carrier', 'degraded', 'degraded-carrier', 'dormant',
+               'enslaved', 'missing', 'no-carrier', 'off', 'routable']
 
 AddressList = collections.namedtuple('AddressList', ['ipv4', 'ipv6'])
 NetworkctlListState = collections.namedtuple('NetworkctlListState',
                                              ['idx', 'name', 'type',
                                               'operational', 'administrative'])
+
+
+class UnknownState(Exception):
+    pass
 
 
 def unquote(buf, char='\\'):
@@ -267,10 +276,12 @@ class Dispatcher():
                                   administrative_state=iface.administrative,
                                   operational_state=iface.operational,
                                   force=True)
-            # pylint: disable=broad-except
-            except Exception:
-                logger.exception('Error handling initial state for interface %r',
-                                 iface)
+            except UnknownState as e:
+                logger.exception("Unknown state for interface %s: %s",
+                                 iface, str(e))
+            except Exception:  # pylint: disable=broad-except
+                logger.exception("Error handling initial state for "
+                                 "interface %r", iface)
 
     def get_scripts_list(self, state):
         """Return scripts for the given state"""
@@ -306,6 +317,13 @@ class Dispatcher():
 
     def handle_state(self, iface_name, administrative_state=None,
                      operational_state=None, force=False):
+        if (administrative_state and
+                administrative_state.lower() not in ADMIN_STATES):
+            raise UnknownState(administrative_state)
+        if (operational_state and
+                operational_state.lower() not in OPER_STATES):
+            raise UnknownState(operational_state)
+
         self._handle_one_state(iface_name, administrative_state,
                                'administrative', force=force)
         self._handle_one_state(iface_name, operational_state, 'operational',
@@ -383,11 +401,15 @@ class Dispatcher():
 
         if ((operational_state is not None) or
                 (administrative_state is not None)):
-            self.handle_state(iface_name,
-                              administrative_state=str(administrative_state)
-                              if administrative_state else None,
-                              operational_state=str(operational_state)
-                              if operational_state else None,)
+            try:
+                self.handle_state(iface_name,
+                                  administrative_state=str(administrative_state)  # noqa
+                                  if administrative_state else None,
+                                  operational_state=str(operational_state)
+                                  if operational_state else None,)
+            except UnknownState as e:
+                logger.exception("Unknown state for interface %s: %s",
+                                 iface_name, str(e))
 
         # Handle interfaces that have been removed
         if administrative_state == 'linger':
