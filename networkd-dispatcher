@@ -269,7 +269,7 @@ class Dispatcher():
                                   force=True)
             # pylint: disable=broad-except
             except Exception:
-                logger.exception('Error handling initial for interface %r',
+                logger.exception('Error handling initial state for interface %r',
                                  iface)
 
     def get_scripts_list(self, state):

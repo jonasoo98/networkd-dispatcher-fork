@@ -336,7 +336,7 @@ with patch.object(networkd_dispatcher.Dispatcher, "_interface_scan",
             caplog.set_level(logging.WARNING)
             self.dp.trigger_all()
             _, _, ex = caplog.record_tuples[0]
-            assert ex == 'Error handling initial for interface 1'
+            assert ex == 'Error handling initial state for interface 1'
 
         @patch('networkd_dispatcher.Dispatcher.run_hooks_for_state')
         def test__handle_one_state(self, mock_run_hooks_for_state,
