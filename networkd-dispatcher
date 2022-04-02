@@ -15,9 +15,9 @@ import errno
 import json
 import logging
 import os
+import pathlib
 import re
 import socket
-import stat
 import subprocess
 import sys
 
@@ -163,6 +163,24 @@ def iwconfig_get_ssid(iface_name):
     return unquote(essid)
 
 
+def check_perms(path, mode=0o755, uid=0, gid=0):
+    """ Check that the given file or dir @ path has the given mode set, and is
+    owned by the given uid/gid. Symlinks are *not* followed. Raises
+    FileNotFoundError if path doesn't exist."""
+
+    if not os.path.exists(path):
+        raise FileNotFoundError
+    st = os.stat(path, follow_symlinks=False)
+    st_mode = st.st_mode & 0x00FFF
+    if st.st_uid == uid and st.st_gid == gid and st_mode == mode:
+        return True
+
+    logger.error("invalid permissions on %s. expected mode=%s, uid=%d, "
+                 "gid=%d; got mode=%s, uid=%d, gid=%d", path, oct(mode), uid,
+                 gid, oct(st_mode), st.st_uid, st.st_gid)
+    return False
+
+
 def scripts_in_path(path, subdir):
     """Given directory names in PATH notation (separated by :), and a
     subdirectory name, return a sorted list of executables
@@ -181,20 +199,25 @@ def scripts_in_path(path, subdir):
     for filename in sorted(base_filenames):
         for one_path in path.split(":"):
             pathname = os.path.join(one_path, subdir, filename)
-            logger.debug("Checking if %s exists as %s", filename, pathname)
 
             if os.path.isfile(pathname):
-                entry = os.stat(pathname)
-                # Make sure script can be executed
-                if not stat.S_IXUSR & entry.st_mode:
-                    logger.error("Unable to execute script, check file mode: "
-                                 "%s", pathname)
-                # Make sure script is owned by root
-                elif entry.st_uid != 0 or entry.st_gid != 0:
-                    logger.error("Unable to execute script, check file perms: "
-                                 "%s", pathname)
-                else:
-                    script_list.append(pathname)
+                try:
+                    realpath = pathlib.Path(pathname).resolve()
+
+                    # Make sure that the file's parent dir has the correct
+                    # perms, without following any symlinks
+                    if not check_perms(os.path.basename(pathname),
+                                       0o755, 0, 0):
+                        continue
+
+                    # Make sure file has correct perms, after following any
+                    # symlink(s)
+                    if not check_perms(realpath, 0o755, 0, 0):
+                        continue
+                except FileNotFoundError:
+                    continue
+
+                script_list.append(pathname)
                 break
 
     return script_list

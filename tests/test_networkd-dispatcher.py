@@ -158,7 +158,8 @@ def test_scripts_in_path(monkeypatch, scripts_etc, scripts_usr,
         stat = namedtuple('stat', ('st_mode st_uid st_gid st_size st_mtime '
                           'st_atime st_ctime'))
         # file exists
-        monkeypatch.setattr(os, 'stat', lambda x: stat(st_mode=33261, st_uid=0,
+        monkeypatch.setattr(os, 'stat', lambda x, follow_symlinks=False: stat(
+                                                       st_mode=33261, st_uid=0,
                                                        st_gid=0, st_size=99,
                                                        st_atime=1540220480,
                                                        st_mtime=1539272713,
@@ -178,32 +179,35 @@ def test_scripts_in_path(monkeypatch, scripts_etc, scripts_usr,
         _, _, debug = caplog.record_tuples[0]
         assert debug.endswith('does not exist; skipping')
         # file not executable
-        caplog.clear()
-        caplog.set_level(logging.ERROR)
         monkeypatch.setattr(os.path, 'exists', lambda x: True)
-        monkeypatch.setattr(os, 'stat', lambda x: stat(st_mode=33152, st_uid=0,
+        monkeypatch.setattr(os, 'stat', lambda x, follow_symlinks=False:
+                                                       stat(st_mode=33152, st_uid=0,
                                                        st_gid=0, st_size=99,
                                                        st_atime=1540220480,
                                                        st_mtime=1539272713,
                                                        st_ctime=1539272713))
         scripts_returned = networkd_dispatcher.scripts_in_path(path, subdir)
         assert scripts_returned == []
-        _, _, err = caplog.record_tuples[0]
-        assert err.startswith('Unable to execute script, check file mode: ')
         # file not owned by root
-        caplog.clear()
-        caplog.set_level(logging.ERROR)
         monkeypatch.setattr(os.path, 'exists', lambda x: True)
-        monkeypatch.setattr(os, 'stat', lambda x: stat(st_mode=33261,
-                                                       st_uid=1000,
+        monkeypatch.setattr(os, 'stat', lambda x, follow_symlinks=False: stat(
+                                                       st_mode=33261, st_uid=1000,
                                                        st_gid=1000, st_size=99,
                                                        st_atime=1540220480,
                                                        st_mtime=1539272713,
                                                        st_ctime=1539272713))
         scripts_returned = networkd_dispatcher.scripts_in_path(path, subdir)
         assert scripts_returned == []
-        _, _, err = caplog.record_tuples[0]
-        assert err.startswith('Unable to execute script, check file perms: ')
+        # file writeable by 'other'
+        monkeypatch.setattr(os.path, 'exists', lambda x: True)
+        monkeypatch.setattr(os, 'stat', lambda x, follow_symlinks=False: stat(
+                                                       st_mode=33278, st_uid=0,
+                                                       st_gid=0, st_size=99,
+                                                       st_atime=1540220480,
+                                                       st_mtime=1539272713,
+                                                       st_ctime=1539272713))
+        scripts_returned = networkd_dispatcher.scripts_in_path(path, subdir)
+        assert scripts_returned == []
 
 
 
