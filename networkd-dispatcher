@@ -206,7 +206,7 @@ def scripts_in_path(path, subdir):
 
                     # Make sure that the file's parent dir has the correct
                     # perms, without following any symlinks
-                    if not check_perms(os.path.basename(pathname),
+                    if not check_perms(os.path.dirname(pathname),
                                        0o755, 0, 0):
                         continue
 
