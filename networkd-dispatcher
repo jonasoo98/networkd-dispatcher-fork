@@ -57,7 +57,7 @@ SINGLETONS = {'Type', 'ESSID', 'OperationalState'}
 
 # taken from https://www.freedesktop.org/software/systemd/man/networkctl.html
 ADMIN_STATES = ['configured', 'configuring', 'failed', 'pending', 'unmanaged',
-                'linger']
+                'linger', 'initialized']
 OPER_STATES = ['carrier', 'degraded', 'degraded-carrier', 'dormant',
                'enslaved', 'missing', 'no-carrier', 'off', 'routable']
 
