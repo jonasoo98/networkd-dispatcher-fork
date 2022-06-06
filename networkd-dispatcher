@@ -273,7 +273,7 @@ class Dispatcher():
         # Append new interfaces, keeping old ones around to avoid hotplug race
         # condition (issue #20)
         for i in iface_list:
-            if i not in self.iface_names_by_idx:
+            if i.idx not in self.iface_names_by_idx:
                 self.iface_names_by_idx[i.idx] = i.name
                 self.ifaces_by_name[i.name] = i
         logger.debug('Performed interface scan; state: %r', self)
