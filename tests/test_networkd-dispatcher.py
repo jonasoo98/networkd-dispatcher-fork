@@ -561,7 +561,8 @@ with patch.object(networkd_dispatcher.Dispatcher, "_interface_scan",
                     is None)
             mock_handle_state.assert_called_with('wlan0',
                                                  administrative_state=None,
-                                                 operational_state='routable')
+                                                 operational_state='routable',
+                                                 force=False)
             # remove ifaces (ifaces_by_name and iface_names_by_idx pop'd)
             self.dp.iface_names_by_idx = {1: 'lo', 2: 'eth0', 3: 'wlan0'}
             data = dbus.Dictionary(
@@ -576,7 +577,8 @@ with patch.object(networkd_dispatcher.Dispatcher, "_interface_scan",
                     is None)
             mock_handle_state.assert_called_with('wlan0',
                                                  administrative_state='linger',
-                                                 operational_state=None)
+                                                 operational_state=None,
+                                                 force=False)
             _, _, warn = caplog.record_tuples[1]
             assert warn == 'Unknown index 3 seen, reloading interface list'
             assert 3 not in self.dp.iface_names_by_idx.keys()
@@ -597,7 +599,8 @@ with patch.object(networkd_dispatcher.Dispatcher, "_interface_scan",
                     is None)
             mock_handle_state.assert_called_with('wlan0',
                                                  administrative_state='linger',
-                                                 operational_state=None)
+                                                 operational_state=None,
+                                                 force=False)
             _, _, err = caplog.record_tuples[1]
             assert err == 'Unable to remove interface at index 3.'
 

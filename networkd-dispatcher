@@ -404,11 +404,13 @@ class Dispatcher():
         # http://thread.gmane.org/gmane.comp.sysutils.systemd.devel/36460
         idx = path[32:]
         idx = int(chr(int(idx[:2], 16)) + idx[2:])
+        is_new_interface = False
         if idx not in self.iface_names_by_idx:
             # Try to reload configuration if even an ignored message is seen
             logger.warning('Unknown index %r seen, reloading interface list',
                            idx)
             self._interface_scan()
+            is_new_interface = True
 
         try:
             iface_name = self.iface_names_by_idx[idx]
@@ -429,7 +431,8 @@ class Dispatcher():
                                   administrative_state=str(administrative_state)  # noqa
                                   if administrative_state else None,
                                   operational_state=str(operational_state)
-                                  if operational_state else None,)
+                                  if operational_state else None,
+                                  force=is_new_interface)
             except UnknownState as e:
                 logger.exception("Unknown state for interface %s: %s",
                                  iface_name, str(e))
