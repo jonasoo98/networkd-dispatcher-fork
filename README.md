@@ -120,7 +120,7 @@ Install networkd-dispatcher.service and start it. If networkd-dispatcher was not
 
 ## Contributors
 
-- [craftyguy](https://github.com/craftyguy) (Clayton Craft)
+- [craftyguy](https://gitlab.com/craftyguy) (Clayton Craft)
 
 - [charles-dyfis-net](https://github.com/charles-dyfis-net) (Charles Duffy)
 
@@ -128,4 +128,4 @@ Install networkd-dispatcher.service and start it. If networkd-dispatcher was not
 
 - [raharper](https://github.com/raharper) (Ryan Harper)
 
-A large portion of the code was leveraged from [networkd-notify](https://github.com/wavexx/networkd-notify), which was written by wavexx (Yuri D'Elia)
+A large portion of the code was leveraged from [networkd-notify](https://gitlab.com/wavexx/networkd-notify), which was written by wavexx (Yuri D'Elia)
