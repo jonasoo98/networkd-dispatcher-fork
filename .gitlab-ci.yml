@@ -1,6 +1,6 @@
 before_script:
   - apk update
-  - apk add alpine-sdk cairo-dev dbus-dev gobject-introspection-dev py3-flake8 py3-pylint py3-tox python3-dev
+  - apk add alpine-sdk cairo-dev dbus dbus-dev gobject-introspection-dev py3-flake8 py3-pylint py3-tox python3-dev
 
 cache:
   paths:
