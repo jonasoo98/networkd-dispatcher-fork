@@ -104,7 +104,7 @@ take action based on a specific interface, state, etc.
 RESOURCES
 ---------
 
-GitHub: https://github.com/craftyguy/networkd-dispatcher
+GitLab: https://gitlab.com/craftyguy/networkd-dispatcher
 
 SEE ALSO
 --------
