@@ -28,12 +28,6 @@ test-py3.7:
   script:
     - TOXENV=py37 tox
 
-test-py3.6:
-  stage: tests
-  image: python:3.6-alpine
-  script:
-    - TOXENV=py36 tox
-
 linting:
   stage: linters
   image: python:alpine
