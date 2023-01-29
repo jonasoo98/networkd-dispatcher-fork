@@ -10,6 +10,12 @@ stages:
   - linters
   - tests
 
+test-py3.11:
+  stage: tests
+  image: python:3.11-alpine
+  script:
+    - TOXENV=py311 tox
+
 test-py3.10:
   stage: tests
   image: python:3.10-alpine
