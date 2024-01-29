@@ -6,6 +6,7 @@ ConditionPathExistsGlob=|/usr/lib/networkd-dispatcher/*/*
 [Service]
 Type=notify
 ExecStart=/usr/bin/networkd-dispatcher $networkd_dispatcher_args
+NotifyAccess=all
 
 # Load /etc/conf.d/networkd-dispatcher.conf
 EnvironmentFile=-/etc/conf.d/%p.conf
