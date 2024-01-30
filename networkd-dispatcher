@@ -503,7 +503,7 @@ def parse_args(args):
 def main():
     args = parse_args(sys.argv[1:])
 
-    verbosity_num = (args.verbose - args.quiet)
+    verbosity_num = args.verbose - args.quiet
     if verbosity_num <= -2:
         log_level = logging.CRITICAL
     elif verbosity_num <= -1:
